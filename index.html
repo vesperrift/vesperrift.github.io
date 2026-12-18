@@ -1,0 +1,32 @@
+name: Vesper Rift
+on: workflow_dispatch
+
+permissions:
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - name: Copy site files
+        shell: bash
+        run: |
+          set -e
+          base=https://vesper-rift.fantasticice64.chatgpt.site
+          mkdir -p site/media/catalog
+          cd site
+          for f in index.html style.css navigation.js checklist.js compare.js contact.js lab.js \
+            media/{display.ttf,text.ttf,mark.webp,rift.webp} \
+            media/vesper-rift-{lesson,pitch,report,starter}.pptx \
+            media/catalog/{case-study,project-update}-cover.webp \
+            media/catalog/{pitch-studio-pro,research-report-pro,teaching-toolkit-pro}-{cover,inside}.webp \
+            media/catalog/vesper-rift-{case-study,project-update}.pptx
+          do
+            curl -fsSL --retry 3 "$base/$f" -o "$f"
+          done
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
